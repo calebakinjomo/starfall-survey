@@ -8,7 +8,7 @@
 
 import { clockText, recentLog } from './log.js';
 import { surveyedCount, WORLD } from './system.js';
-import { SCAN_RANGE } from './scan.js';
+import { SCAN_RANGE, scannablePlanet } from './scan.js';
 import { shipSpeed } from './ship.js';
 
 const VIEW_W = 1280;
@@ -468,6 +468,27 @@ function drawHud(ctx, state) {
   ctx.fillStyle = '#9fb8cc';
   ctx.font = '14px system-ui, sans-serif';
   ctx.fillText('WASD thrust · E scan · Click: set course', VIEW_W - 316, VIEW_H - 38);
+
+  // In-range scan prompt: the ship is close to an unsurveyed planet and no
+  // scan is running yet — say so plainly, so the scan key answers at once
+  // instead of the player guessing when E does anything.
+  if (state.mode === 'play' && !state.scan) {
+    const target = scannablePlanet(state.system, state.ship);
+    if (target) {
+      const pulse = 0.65 + 0.35 * Math.sin(state.clock * 4);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.font = 'bold 18px system-ui, sans-serif';
+      const text = `PRESS E TO SCAN ${target.name.toUpperCase()}`;
+      const w = ctx.measureText(text).width + 36;
+      panel(ctx, (VIEW_W - w) / 2, VIEW_H - 110, w, 36);
+      ctx.fillStyle = '#7dfcd2';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, VIEW_W / 2, VIEW_H - 92);
+      ctx.restore();
+      ctx.textAlign = 'left';
+    }
+  }
 }
 
 // ------------------------------------------------------------------ screens
